@@ -1,4 +1,4 @@
-scrapling[fetchers]>=0.3.0
+scrapling[fetchers]>=0.5.4
 scrapegraphai>=1.0.0
 agent-reach>=0.1.0
 playwright>=1.40.0  # freshness-hold: only provides the `playwright install` CLI from the README; no code here calls the Playwright API, and the installed version is set by what scrapling[fetchers] and scrapegraphai require

@@ -43,3 +43,11 @@ pydantic 仍會由 scrapegraphai 間接安裝（它的 `SmartScraperGraph` 用 `
 
 - `scrapers/scrapegraph_analyzer.py`：對 Ollama 改為傳入支援的 `base_url`（原本傳入未讀取的 `ollama_url`）。
 - `scrapers/agent_reach_scraper.py`：改為透過 `agent_reach.runner` 與 `agent_reach.manifest` 動態取得頻道，頻道不存在或未安裝時明確記錄不可用並走備援（原本匯入不存在的 `agent_reach.channels.twitter`）。
+
+## 2026-12-25：scrapling 下限 0.3.0 → 0.5.4（安全理由）
+
+- **決定**：`scrapling[fetchers]>=0.5.4`，刪除原本的延後紀錄。
+- **理由**：0.5.4 的發行說明寫明它把 `orjson` 換成 `msgspec`，因為 `orjson` 有尚未修補的嚴重漏洞；更早的版本會裝進 `orjson`。這是真的需要新版，不是為了讓報告變綠。
+- **實測**：乾淨環境裝 0.5.4 後沒有 `orjson`；`StealthyFetcher.adaptive`、`Selector.css(auto_save=)`、`headless`／`network_idle`／`timeout`／`proxy` 都還在。沒有實際連線抓取。
+- **行為變更**：0.5.4 瀏覽器預設只等 `domcontentloaded`，也不再自動帶 Google referer。本 repo 兩處抓取都明確傳 `network_idle=True`，仍會等網路閒置；若某站抓到不完整內容，再加 `load_dom=True`。
+- **範圍**：只處理 scrapling 這條路徑；其他套件（例如 `scrapegraphai`）是否仍間接裝進 `orjson`，本輪沒有查。
